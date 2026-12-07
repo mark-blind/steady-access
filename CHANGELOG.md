@@ -2,9 +2,16 @@
 
 ## Unreleased — consolidation
 
-- One application in the repository: NEXUS HYBRID moved to the root; the older 21k-line
-  dashboard was retired (kept in git history).
-- Pages reduced from 8 to 7 by folding web browsing into *Apps & windows*.
+- One application in the repository: **Steady** (formerly NEXUS HYBRID) moved to the root;
+  the older 21k-line dashboard was retired (kept in git history).
+- The app, package, spec, settings folder and builds are consistently named Steady.
+- Pages reduced from 8 to 7 by folding web browsing into *Apps & windows*; **External tools**
+  stays a separate page.
+- Bosnian / Croatian / Serbian (BCS) mode: BCS phrase board, voice commands with or without
+  diacritics, a BCS system-voice preference, Whisper language selection and BCS-first
+  Tesseract OCR. The interface itself stays in English.
+- macOS releases now include a `Steady-macos.dmg` with its own `.sha256` checksum, alongside
+  the bare binary.
 - Safety: the sidebar now shows the last helper action and offers one Undo (app launches and
   window switches return to the previous window).
 - Safety: destructive `lock` still needs a double confirmation; the action journal records

@@ -1,6 +1,6 @@
 # Credits
 
-The authoritative list is `nexus_hybrid/core/credits.py` and the in-app *Tutorial & help*
+The authoritative list is `steady/core/credits.py` and the in-app *Tutorial & help*
 page. It covers the libraries this app uses (Qt/PyQt6, pynput, pyttsx3) and the optional
 programs it can work beside (Tesseract, OCRmyPDF, whisper.cpp, NVDA, PowerToys and others).
 

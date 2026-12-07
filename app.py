@@ -1,4 +1,4 @@
-"""NEXUS HYBRID - one desktop app for using a computer with less effort.
+"""Steady - one desktop app for using a computer with less effort.
 
 Helpers: hover-to-click (with right click, double click, drag and scroll),
 a big on-screen keyboard, single-switch scanning, a phrase board, voice
@@ -18,10 +18,10 @@ from typing import Optional, Sequence
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from nexus_hybrid.core.diagnostics import all_ok, format_report, run_checks
-from nexus_hybrid.core.single_instance import acquire_instance_lock
-from nexus_hybrid.ui.branding import app_icon
-from nexus_hybrid.ui.main_window import MainWindow
+from steady.core.diagnostics import all_ok, format_report, run_checks
+from steady.core.single_instance import acquire_instance_lock
+from steady.ui.branding import app_icon
+from steady.ui.main_window import MainWindow
 
 
 def build_app(argv: Optional[Sequence[str]] = None) -> QApplication:
@@ -30,16 +30,16 @@ def build_app(argv: Optional[Sequence[str]] = None) -> QApplication:
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
     app = QApplication(list(argv if argv is not None else sys.argv))
-    app.setApplicationName("NEXUS HYBRID")
-    app.setOrganizationName("NEXUS")
+    app.setApplicationName("Steady")
+    app.setOrganizationName("Steady")
     app.setWindowIcon(app_icon())
     return app
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="nexus-hybrid",
-        description="NEXUS HYBRID - use this computer with less effort.",
+        prog="steady",
+        description="Steady - use this computer with less effort.",
     )
     parser.add_argument(
         "--safe-mode",
@@ -66,8 +66,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if lock is None:
         QMessageBox.information(
             None,
-            "NEXUS HYBRID",
-            "NEXUS HYBRID is already running.\n\nUse the window that is already open.",
+            "Steady",
+            "Steady is already running.\n\nUse the window that is already open.",
         )
         return 0
 

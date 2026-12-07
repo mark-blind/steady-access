@@ -1,12 +1,12 @@
 # Architecture
 
-NEXUS HYBRID is one PyQt6 process with a small, explicit split between logic, platform
-access and the window. Pure logic lives in `nexus_hybrid/core/`, OS APIs in
-`nexus_hybrid/platforms/`, and everything a person sees in `nexus_hybrid/ui/`.
+Steady is one PyQt6 process with a small, explicit split between logic, platform
+access and the window. Pure logic lives in `steady/core/`, OS APIs in
+`steady/platforms/`, and everything a person sees in `steady/ui/`.
 
 ```
 app.py
-└── nexus_hybrid/
+└── steady/
     ├── core/          pure logic and local services (no widgets)
     │   ├── dwell.py       tolerance, cancelling and re-arming the hover gesture
     │   ├── scanning.py    one-switch scanning state

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from nexus_hybrid.core.actions import SafetyGuard
-from nexus_hybrid.ui.pointer_assist import PointerAssist
+from steady.core.actions import SafetyGuard
+from steady.ui.pointer_assist import PointerAssist
 
 
 def test_guard_starts_unlocked_and_live():

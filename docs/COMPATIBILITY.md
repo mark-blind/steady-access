@@ -43,7 +43,7 @@ Without them the app still runs; reading and scanning another app report a setup
 1. `python app.py --self-test` on each OS.
 2. Dwell click in a text editor with the default 1.2 s / 20 px settings.
 3. Drag: first hover holds, second hover releases.
-4. One-key scan inside NEXUS and *Scan the app in front* in a browser.
+4. One-key scan inside Steady and *Scan the app in front* in a browser.
 5. Gaze bridge with and without the token.
 6. Panic lock and Undo after opening an app.
 7. Screen reader announces page changes and control names (NVDA / Orca / VoiceOver).

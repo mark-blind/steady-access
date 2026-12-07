@@ -1,8 +1,8 @@
-# NEXUS HYBRID
+# Steady
 
 **Use a normal laptop with less effort — no eye tracker, switch box or special keyboard required.**
 
-NEXUS HYBRID is a desktop companion for people with tremor, limited reach or limited fine
+Steady is a desktop companion for people with tremor, limited reach or limited fine
 motor control. It adds helpers on top of Windows, macOS and Linux instead of asking the
 person to adapt to the computer: hover-to-click, a large on-screen keyboard, one-key
 scanning, a phrase board, read-aloud and a local eye/head-tracker bridge.
@@ -10,11 +10,14 @@ scanning, a phrase board, read-aloud and a local eye/head-tracker bridge.
 The difference is the **safety layer**. Every helper can be stopped instantly, tried in dry
 run, and the last action is shown with a single Undo where a safe inverse exists.
 
+![Steady, Start here page](docs/images/steady-start.png)
+
 ## Download
 
-- **Windows:** [NEXUS_HYBRID.exe](https://github.com/Max55-lab/modular-accessibility-dashboard/releases/latest) — one file, nothing to install.
-- **macOS / Linux:** `NEXUS_HYBRID-macos`, `NEXUS_HYBRID-linux` from the same release.
-  `chmod +x`, then run. On macOS, right-click → Open the first time.
+- **Windows:** [Steady.exe](https://github.com/Max55-lab/modular-accessibility-dashboard/releases/latest) — one file, nothing to install.
+- **macOS:** `Steady-macos.dmg` — open it, drag **Steady** to Applications, then right-click →
+  Open the first time. A bare `Steady-macos` binary is published too.
+- **Linux:** `Steady-linux`, `chmod +x`, then run.
 
 The builds are unsigned, so SmartScreen/Gatekeeper will warn once. Compare the published
 `.sha256` before running. Nothing needs an account and nothing is uploaded.
@@ -29,9 +32,32 @@ The builds are unsigned, so SmartScreen/Gatekeeper will warn once. Compare the p
 It is **not** a replacement for a full screen reader, and it does not claim to control every
 third-party application. See [Limits](#limits).
 
+## Bosnian / Croatian / Serbian (BCS)
+
+Steady can switch its *content* to Bosnian / Croatian / Serbian while keeping the interface
+labels in English, so every setting has one predictable name. Choose
+**Bosnian / Croatian / Serbian (BCS)** under *Display & comfort* → *Language for phrases,
+voice and OCR*. The switch is instant and reversible.
+
+What changes:
+
+- **Phrase board** — `Da`, `Ne`, `Hvala`, `Molim vas pomozite mi`, `Trebam pauzu` and the rest.
+- **Voice commands** — `otvori firefox`, `prebaci na Word`, `čitaj`, `klikni`,
+  `skroluj dole`, `napiši zdravo`, `tastatura`, `skeniraj`, `zaključaj`, `zaustavi sve`.
+  English commands still work side by side, so a mixed household is fine.
+- **Speech output** — picks a Bosnian, Croatian or Serbian system voice when one is installed.
+- **Local speech-to-text** — asks Whisper for `bs`. whisper.cpp needs the multilingual
+  `ggml-base.bin` model rather than `ggml-base.en.bin`.
+- **OCR** — asks Tesseract for `bos+hrv+srp_latn+eng` and silently uses whichever of those
+  language packs are installed.
+
+Latin script is used, and commands are accepted with or without diacritics
+(`napiši` / `napisi`, `zaključaj` / `zakljucaj`). There is no official Vosk model for BS/HR/SR,
+so the app does not pretend to offer offline Vosk recognition for them.
+
 ## What makes it different
 
-| Common approach | NEXUS HYBRID |
+| Common approach | Steady |
 | --- | --- |
 | Buy a dedicated eye tracker or switch box | Works with the laptop's existing mouse, keyboard and optional microphone |
 | Hover-click utilities cannot tell a tremor from a move | Dwell engine tolerates small shakes, cancels on a real move and disarms after a click |
@@ -53,6 +79,16 @@ third-party application. See [Limits](#limits).
 6. **External tools** — detects optional programs (OCR, speech engines, screen readers,
    remappers) and runs OCR actions.
 7. **Tutorial & help** — walkthrough, panic lock, log, self-test and credits.
+
+## Screenshots
+
+| Hands-free input | BCS language |
+| --- | --- |
+| ![One-press helpers on the Hands-free input page](docs/images/steady-input.png) | ![Bosnian / Croatian / Serbian selected on Display & comfort](docs/images/steady-bcs.png) |
+
+| Apps & windows | External tools |
+| --- | --- |
+| ![Installed apps, open windows and the web section](docs/images/steady-apps.png) | ![Detected optional helpers](docs/images/steady-tools.png) |
 
 ## Quick start
 
@@ -128,19 +164,19 @@ trust every program on the machine, clear *Require the token* — the page state
 
 ```bash
 python -m pip install -r requirements-dev.txt   # pytest; install a platform requirements file first
-python -m py_compile app.py nexus_hybrid/core/*.py nexus_hybrid/platforms/*.py \
-    nexus_hybrid/ui/*.py nexus_hybrid/ui/pages/*.py nexus_hybrid/ui/mixins/*.py
+python -m py_compile app.py steady/core/*.py steady/platforms/*.py \
+    steady/ui/*.py steady/ui/pages/*.py steady/ui/mixins/*.py
 QT_QPA_PLATFORM=offscreen python -m pytest -q
 ```
 
 Structure:
 
-- `nexus_hybrid/core/` — pure logic: dwell, scanning, voice parsing, phrases, reading, web
+- `steady/core/` — pure logic: dwell, scanning, voice parsing, phrases, reading, web
   addresses, gaze bridge, app discovery, tool registry, profiles, speech, feedback,
   diagnostics, single instance, launch helpers, safety guard and action journal.
-- `nexus_hybrid/platforms/` — Windows UIA, macOS AX, Linux AT-SPI adapters and window switching.
-- `nexus_hybrid/ui/pages/` — one module per page, in sidebar order (`PAGE_BUILDERS`).
-- `nexus_hybrid/ui/mixins/` — window behaviour by area: dwell, scanning, voice, gaze, apps,
+- `steady/platforms/` — Windows UIA, macOS AX, Linux AT-SPI adapters and window switching.
+- `steady/ui/pages/` — one module per page, in sidebar order (`PAGE_BUILDERS`).
+- `steady/ui/mixins/` — window behaviour by area: dwell, scanning, voice, gaze, apps,
   reading, phrases, settings, safety, status and keyboard.
 - `tests/` — 70+ offline tests; no camera, microphone or display required.
 
@@ -151,11 +187,11 @@ platform. Tagging `v*` builds one-file binaries and publishes checksums.
 
 ```bash
 python -m pip install pyinstaller
-python -m PyInstaller nexus_hybrid.spec
+python -m PyInstaller steady.spec
 ```
 
 Build on the OS you want to ship; PyInstaller does not cross-compile. The result is
-`dist/NEXUS_HYBRID` (`.exe` on Windows).
+`dist/Steady` (`.exe` on Windows).
 
 ## Docs
 

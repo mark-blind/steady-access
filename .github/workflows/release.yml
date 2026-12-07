@@ -23,20 +23,20 @@ jobs:
         include:
           - os: windows-latest
             req: requirements-windows.txt
-            artifact: nexus-hybrid-windows
-            binary: NEXUS_HYBRID.exe
+            artifact: steady-access-windows
+            binary: Steady.exe
           - os: macos-latest
             req: requirements-macos.txt
-            artifact: nexus-hybrid-macos
-            binary: NEXUS_HYBRID-macos
+            artifact: steady-access-macos
+            binary: Steady-macos
           - os: ubuntu-latest
             req: requirements-linux.txt
-            artifact: nexus-hybrid-linux
-            binary: NEXUS_HYBRID-linux
+            artifact: steady-access-linux
+            binary: Steady-linux
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: "1"
-      NEXUS_BINARY_NAME: ${{ matrix.binary }}
+      STEADY_BINARY_NAME: ${{ matrix.binary }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,24 +58,43 @@ jobs:
           python -m pip install pyinstaller
 
       - name: Compile every module
-        run: python -c "import compileall,sys; ok=compileall.compile_file('app.py', quiet=1); ok=compileall.compile_dir('nexus_hybrid', quiet=1) and ok; sys.exit(0 if ok else 1)"
+        run: python -c "import compileall,sys; ok=compileall.compile_file('app.py', quiet=1); ok=compileall.compile_dir('steady', quiet=1) and ok; sys.exit(0 if ok else 1)"
 
       - name: Run the test suite
         run: python -m pytest -q
 
       - name: Build with PyInstaller
-        run: python -m PyInstaller --clean --noconfirm nexus_hybrid.spec
+        run: python -m PyInstaller --clean --noconfirm steady.spec
 
       - name: Self-test the built binary
         run: ./dist/${{ matrix.binary }} --self-test
         continue-on-error: true
         shell: bash
 
+      - name: Build macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist/dmg
+          cp -R dist/Steady.app dist/dmg/
+          ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "Steady" -srcfolder dist/dmg -ov -format UDZO dist/Steady-macos.dmg
+          shasum -a 256 dist/Steady-macos.dmg > dist/Steady-macos.dmg.sha256
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           path: dist/${{ matrix.binary }}
+          if-no-files-found: error
+
+      - name: Upload macOS disk image
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: steady-access-macos-dmg
+          path: |
+            dist/Steady-macos.dmg
+            dist/Steady-macos.dmg.sha256
           if-no-files-found: error
 
   release:
@@ -93,9 +112,10 @@ jobs:
 
       - name: Make Unix binaries executable and add checksums
         run: |
-          chmod +x release-assets/NEXUS_HYBRID-macos release-assets/NEXUS_HYBRID-linux 2>/dev/null || true
+          chmod +x release-assets/Steady-macos release-assets/Steady-linux 2>/dev/null || true
           cd release-assets
           for f in *; do
+            case "$f" in *.sha256) continue;; esac
             sha256sum "$f" > "$f.sha256"
           done
           ls -la
@@ -113,18 +133,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: NEXUS HYBRID ${{ steps.tag.outputs.tag }} - one-file builds
+          name: Steady ${{ steps.tag.outputs.tag }} - one-file builds
           body: |
             One desktop app for using a computer with less effort. One file per platform, nothing to install.
 
             Downloads:
-            - Windows: NEXUS_HYBRID.exe
-            - macOS: NEXUS_HYBRID-macos (chmod +x, then run; unsigned, so right-click Open the first time)
-            - Linux: NEXUS_HYBRID-linux (chmod +x, then run)
+            - Windows: Steady.exe
+            - macOS: Steady-macos.dmg (drag Steady to Applications) or the bare Steady-macos binary
+            - Linux: Steady-linux (chmod +x, then run)
 
             Settings are saved to the OS user-data folder. Nothing is sent anywhere: no account, no telemetry, no cloud speech.
 
-            Each binary ships with a .sha256 checksum. The builds are unsigned, so verify the checksum if you want to be sure.
+            Each file ships with a .sha256 checksum. The builds are unsigned, so macOS asks you to right-click -> Open the first time and Windows SmartScreen warns once.
 
             --self-test prints what this computer is ready for and exits; --safe-mode starts with factory settings.
           files: |

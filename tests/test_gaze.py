@@ -4,7 +4,7 @@ import json
 import socket
 import time
 
-from nexus_hybrid.core.gaze import GazeServer, map_to_screen
+from steady.core.gaze import GazeServer, map_to_screen
 
 
 def test_map_to_screen_clamps_and_scales():

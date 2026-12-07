@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nexus_hybrid.core.apps import (
+from steady.core.apps import (
     InstalledApp,
     desktop_exec_argv,
     find_app,

@@ -42,7 +42,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Compile every module
-        run: python -c "import compileall,sys; ok=compileall.compile_file('app.py', quiet=1); ok=compileall.compile_dir('nexus_hybrid', quiet=1) and ok; sys.exit(0 if ok else 1)"
+        run: python -c "import compileall,sys; ok=compileall.compile_file('app.py', quiet=1); ok=compileall.compile_dir('steady', quiet=1) and ok; sys.exit(0 if ok else 1)"
 
       - name: Run the test suite
         run: python -m pytest -q

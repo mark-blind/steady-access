@@ -1,6 +1,6 @@
 # Safety model
 
-NEXUS HYBRID injects real input into other applications. That is useful, and it is also the
+Steady injects real input into other applications. That is useful, and it is also the
 main risk in the product, so safety is treated as a feature rather than a footnote.
 
 ## Local threat model
@@ -24,7 +24,7 @@ The realistic failure modes are:
 | Lock confirmation | `lock` must be said or pressed twice within 12 seconds | Voice / scan |
 | Gaze token | A client must send the token before coordinates are accepted | Hands-free input |
 | Dwell re-arm | The engine disarms after a click and only re-arms on real movement | Always on |
-| Own-window guard | A dwell over NEXUS windows never clicks | Always on |
+| Own-window guard | A dwell over Steady windows never clicks | Always on |
 
 ## Gaze bridge
 

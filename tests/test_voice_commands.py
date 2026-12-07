@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nexus_hybrid.core.voice import parse_command
+from steady.core.voice import parse_command
 
 
 def test_stop_phrases():
@@ -9,7 +9,7 @@ def test_stop_phrases():
 
 
 def test_read_and_click():
-    assert parse_command("nexus, please read this").action == "read_clipboard"
+    assert parse_command("steady, please read this").action == "read_clipboard"
     assert parse_command("Click").action == "click"
 
 
