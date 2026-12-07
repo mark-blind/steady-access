@@ -29,6 +29,7 @@ DEFAULTS: Dict[str, Any] = {
     "custom_phrases": {},
     "favourites": [],
     "language": "English",
+    "bcs_interface": False,
 }
 
 PROFILES = {
@@ -40,7 +41,11 @@ PROFILES = {
     "Deaf / hard of hearing": {"large_text": True, "high_contrast": True},
     "Low stimulation / seizure-aware": {"low_stimulation": True, "high_contrast": False, "reduce_motion": True},
     "Cognitive / learning support": {"large_text": True, "low_stimulation": True, "reduce_motion": True},
-    "BCS / Bosnian-Croatian-Serbian": {"language": "Bosnian / Croatian / Serbian (BCS)", "speech_rate": 160},
+    "BCS / Bosnian-Croatian-Serbian": {
+        "language": "Bosnian / Croatian / Serbian (BCS)",
+        "bcs_interface": True,
+        "speech_rate": 160,
+    },
 }
 
 

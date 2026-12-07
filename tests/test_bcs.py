@@ -75,3 +75,43 @@ def test_tesseract_language_selection_prefers_bcs_and_falls_back():
     available = parse_language_list(output)
     assert available == ["eng", "hrv", "osd"]
     assert choose_languages(("bos", "hrv", "srp_latn", "eng"), available) == ["hrv", "eng"]
+
+
+def test_menu_translation_is_a_separate_switch(tmp_path, monkeypatch):
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    import steady.core.profiles as profiles
+    from PyQt6.QtWidgets import QApplication, QLabel
+    from steady.ui.main_window import MainWindow
+
+    settings = tmp_path / "settings.json"
+    settings.write_text('{"global_shortcuts": false}', encoding="utf-8")
+    monkeypatch.setattr(profiles, "settings_path", lambda: settings)
+
+    app = QApplication.instance() or QApplication([])
+    win = MainWindow(safe_mode=True)
+    try:
+        assert win.nav_buttons["start"].text().endswith("Start here")
+        win.language_combo.setCurrentText(BCS_LABEL)
+        app.processEvents()
+        # The language switch alone must not change the menu.
+        assert win.nav_buttons["start"].text().endswith("Start here")
+        assert win.chk_bcs_interface.isEnabled()
+        win.chk_bcs_interface.setChecked(True)
+        app.processEvents()
+        assert win.nav_buttons["start"].text().endswith("Početak")
+        assert win.nav_buttons["help"].text().endswith("Uputstvo i pomoć")
+        assert win.side_label.text() == "POMOĆNICI"
+        heading = win.pages.currentWidget().findChild(QLabel, "Heading")
+        assert heading is not None
+        assert heading.text() == "Početak"
+        win.chk_bcs_interface.setChecked(False)
+        app.processEvents()
+        assert win.nav_buttons["start"].text().endswith("Start here")
+        win.language_combo.setCurrentText("English")
+        app.processEvents()
+        assert not win.chk_bcs_interface.isEnabled()
+        assert win.side_label.text() == "HELPERS"
+    finally:
+        win.close()

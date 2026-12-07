@@ -37,10 +37,13 @@ third-party application. See [Limits](#limits).
 Steady can switch its *content* to Bosnian / Croatian / Serbian while keeping the interface
 labels in English, so every setting has one predictable name. Choose
 **Bosnian / Croatian / Serbian (BCS)** under *Display & comfort* → *Language for phrases,
-voice and OCR*. The switch is instant and reversible.
+voice and OCR*. The switch is instant and reversible. A **separate checkbox** on the same
+page translates the sidebar menu and page headings when you want that too.
 
 What changes:
 
+- **Interface menu (optional)** — a separate switch translates the sidebar, page titles and
+  subtitles. It is off by default, so the menu can stay in English even in BCS mode.
 - **Phrase board** — `Da`, `Ne`, `Hvala`, `Molim vas pomozite mi`, `Trebam pauzu` and the rest.
 - **Voice commands** — `otvori firefox`, `prebaci na Word`, `čitaj`, `klikni`,
   `skroluj dole`, `napiši zdravo`, `tastatura`, `skeniraj`, `zaključaj`, `zaustavi sve`.

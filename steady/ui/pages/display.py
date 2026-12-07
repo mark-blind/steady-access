@@ -34,10 +34,14 @@ def build_display_page(win):
     win.language_status.setObjectName("Muted")
     win.language_status.setWordWrap(True)
     layout.addWidget(win.language_status)
+    win.chk_bcs_interface = QCheckBox("Translate the menu and page headings to BCS")
+    win.chk_bcs_interface.toggled.connect(win._on_bcs_interface_toggled)
+    layout.addWidget(win.chk_bcs_interface)
     hint(
         layout,
         "BCS adds Bosnian / Croatian / Serbian phrases, voice commands and Latin-script OCR. "
-        "The interface itself stays in English. Install Tesseract's bos, hrv and srp_latn packs for OCR.",
+        "The interface translation is separate: leave it off to keep the menu in English. "
+        "Install Tesseract's bos, hrv and srp_latn packs for OCR.",
     )
 
     guide_row = QHBoxLayout()

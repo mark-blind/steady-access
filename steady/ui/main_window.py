@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -19,6 +20,7 @@ from PyQt6.QtWidgets import (
 
 from steady.core.actions import SafetyGuard
 from steady.core.apps import InstalledApp
+from steady.core.bcs import menu_label, page_subtitle, sidebar_text
 from steady.core.dwell import DwellEngine
 from steady.core.event_bus import EventBus
 from steady.core.feedback import Feedback
@@ -154,12 +156,14 @@ class MainWindow(
         sub = QLabel("ONE APP FOR EASIER COMPUTING")
         sub.setObjectName("Sub")
         sub.setWordWrap(True)
+        self.brand_sub = sub
         side.addWidget(brand)
         side.addWidget(sub)
         side.addSpacing(10)
 
         nav_label = QLabel("HELPERS")
         nav_label.setObjectName("SideLabel")
+        self.side_label = nav_label
         side.addWidget(nav_label)
 
         NAV_ICONS = {
@@ -171,6 +175,7 @@ class MainWindow(
             "tools": "🔧",
             "help": "❓",
         }
+        self._nav_icons = NAV_ICONS
         self.pages = QStackedWidget()
         for key, label, _build in PAGE_BUILDERS:
             icon = NAV_ICONS.get(key, "")
@@ -209,14 +214,45 @@ class MainWindow(
         first = PAGE_BUILDERS[0][0]
         self.nav_buttons[first].setChecked(True)
 
+    def _page_label(self, page: str) -> str:
+        english = next((label for key, label, _build in PAGE_BUILDERS if key == page), page)
+        return menu_label(english, self._interface_in_bcs())
+
+    def _apply_menu_language(self) -> None:
+        """Translate the sidebar and page headings when the separate switch is on."""
+        bcs = self._interface_in_bcs()
+        for key, button in self.nav_buttons.items():
+            label = self._page_label(key)
+            icon = self._nav_icons.get(key, "")
+            shown = f"{icon} {label}" if icon else label
+            button.setText(shown.replace("&", "&&"))
+            button.setAccessibleName(
+                f"Idi na stranicu: {label}" if bcs else f"Go to the {label} page"
+            )
+        helpers, subtitle = sidebar_text(bcs)
+        self.side_label.setText(helpers)
+        self.brand_sub.setText(subtitle)
+        for widget in self.findChildren(QLabel):
+            title = widget.property("i18n_title")
+            if title:
+                widget.setText(menu_label(str(title), bcs))
+            note = widget.property("i18n_subtitle")
+            if note:
+                widget.setText(page_subtitle(str(note), bcs))
+        for area in self.findChildren(QScrollArea):
+            title = area.property("i18n_page_title")
+            if title:
+                label = menu_label(str(title), bcs)
+                area.setAccessibleName(f"{label} - stranica" if bcs else f"{label} page")
+
     def _goto(self, page: str, announce: bool = True) -> None:
         self.pages.setCurrentIndex(PAGES[page])
         for key, button in self.nav_buttons.items():
             button.setChecked(key == page)
         if not announce:
             return
-        label = next((name for key, name, _build in PAGE_BUILDERS if key == page), page)
-        self._announce(f"{label} page.")
+        label = self._page_label(page)
+        self._announce(f"{label} - stranica." if self._interface_in_bcs() else f"{label} page.")
 
     def _wire(self) -> None:
         self.bus.subscribe("*", self._on_event)

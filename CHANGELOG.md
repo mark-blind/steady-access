@@ -9,7 +9,8 @@
   stays a separate page.
 - Bosnian / Croatian / Serbian (BCS) mode: BCS phrase board, voice commands with or without
   diacritics, a BCS system-voice preference, Whisper language selection and BCS-first
-  Tesseract OCR. The interface itself stays in English.
+  Tesseract OCR. A separate switch translates the sidebar menu and page headings; the rest
+  of the page text stays in English unless that switch is on.
 - macOS releases now include a `Steady-macos.dmg` with its own `.sha256` checksum, alongside
   the bare binary.
 - Safety: the sidebar now shows the last helper action and offers one Undo (app launches and

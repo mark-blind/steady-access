@@ -18,12 +18,25 @@ class SettingsMixin:
     def _is_bcs(self) -> bool:
         return is_bcs(self._language_name())
 
+    def _interface_in_bcs(self) -> bool:
+        """True only when BCS is chosen *and* the separate interface switch is on."""
+        return self._is_bcs() and bool(self.store.data.get("bcs_interface", False))
+
+    def _on_bcs_interface_toggled(self, checked: bool) -> None:
+        self.store.data["bcs_interface"] = bool(checked)
+        self.store.save()
+        self._apply_menu_language()
+
     def _load_settings(self) -> None:
         d = dict(self.store.data)
         self.profile_combo.setCurrentText(str(d.get("profile", "Custom / combined")))
         self.language_combo.blockSignals(True)
         self.language_combo.setCurrentText(self._language_name())
         self.language_combo.blockSignals(False)
+        self.chk_bcs_interface.blockSignals(True)
+        self.chk_bcs_interface.setChecked(bool(d.get("bcs_interface", False)))
+        self.chk_bcs_interface.setEnabled(is_bcs(self._language_name()))
+        self.chk_bcs_interface.blockSignals(False)
         self.os_guide.setCurrentText(str(d.get("os_guide", "Automatic")))
         self.chk_large.setChecked(bool(d.get("large_text")))
         self.chk_contrast.setChecked(bool(d.get("high_contrast")))
@@ -105,6 +118,9 @@ class SettingsMixin:
         value = BCS_LABEL if is_bcs(value) else "English"
         self.store.data["language"] = value
         self.store.save()
+        if hasattr(self, "chk_bcs_interface"):
+            self.chk_bcs_interface.setEnabled(is_bcs(value))
+        self._apply_menu_language()
         self._rebuild_phrases()
         self._rebuild_voice_keypad()
         if hasattr(self, "voice_hint"):
@@ -212,6 +228,7 @@ class SettingsMixin:
         self._apply_input_settings()
         self.store.data["profile"] = self.profile_combo.currentText()
         self.store.data["language"] = self.language_combo.currentText()
+        self.store.data["bcs_interface"] = self.chk_bcs_interface.isChecked()
         self.store.data["global_shortcuts"] = self.chk_hotkeys.isChecked()
         self.store.data["os_guide"] = self.os_guide.currentText()
         self.store.data["gaze_require_token"] = self.chk_gaze_token.isChecked()
@@ -238,6 +255,10 @@ class SettingsMixin:
         self.language_combo.blockSignals(True)
         self.language_combo.setCurrentText(self._language_name())
         self.language_combo.blockSignals(False)
+        self.chk_bcs_interface.blockSignals(True)
+        self.chk_bcs_interface.setChecked(bool(d.get("bcs_interface", False)))
+        self.chk_bcs_interface.setEnabled(self._is_bcs())
+        self.chk_bcs_interface.blockSignals(False)
         self._apply_language(self._language_name(), announce=False)
         self._apply_visual_settings()
         self._sync_guard()

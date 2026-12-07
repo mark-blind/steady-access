@@ -36,6 +36,7 @@ NAMES: dict[str, str] = {
     # Display & comfort
     "profile_combo": "Accessibility profile",
     "language_combo": "Language for phrases, voice and OCR",
+    "chk_bcs_interface": "Translate the menu and page headings to BCS",
     "os_guide": "Guides and tool hints for",
     # Apps & windows
     "apps_search": "Filter installed apps by name",
