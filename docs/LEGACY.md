@@ -2,7 +2,7 @@
 
 Before this consolidation the repository held two desktop applications:
 
-1. `modular-accessibility-dashboard` at the repository root: about 21,000 lines, 15 pages,
+1. The old root dashboard: about 21,000 lines, 15 pages,
    six adapters (eye tracking, voice, screen reader, switch access, app discovery, app
    control) and more than twenty cross-cutting services.
 2. `Steady/`: about 7,500 lines and eight pages, built around one idea — a normal

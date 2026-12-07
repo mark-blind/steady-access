@@ -16,7 +16,7 @@ class Event:
 
 
 class EventBus:
-    """Small thread-safe pub/sub bus (inspired by modular-accessibility-dashboard)."""
+    """Small thread-safe pub/sub bus (inspired by the retired dashboard)."""
 
     def __init__(self) -> None:
         self._lock = threading.RLock()

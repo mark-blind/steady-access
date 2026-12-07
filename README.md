@@ -14,7 +14,7 @@ run, and the last action is shown with a single Undo where a safe inverse exists
 
 ## Download
 
-- **Windows:** [Steady.exe](https://github.com/Max55-lab/modular-accessibility-dashboard/releases/latest) — one file, nothing to install.
+- **Windows:** [Steady.exe](https://github.com/Max55-lab/steady-access/releases/latest) — one file, nothing to install.
 - **macOS:** `Steady-macos.dmg` — open it, drag **Steady** to Applications, then right-click →
   Open the first time. A bare `Steady-macos` binary is published too.
 - **Linux:** `Steady-linux`, `chmod +x`, then run.
