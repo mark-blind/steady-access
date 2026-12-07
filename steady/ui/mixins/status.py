@@ -23,6 +23,7 @@ class StatusMixin:
         )
 
     def _update_banner(self) -> None:
+        self._sync_mac_activity()
         states = [
             f"Click for me: {'ON' if self.dwell_on else 'off'}",
             f"Gaze bridge: {'ON' if self.gaze.running else 'off'}",
@@ -38,6 +39,12 @@ class StatusMixin:
         )
         self.banner.setText("   |   ".join(states) + f"\n{speech}   |   {keys}")
         self.activity.set_active(self._any_helper_active())
+
+    def _sync_mac_activity(self) -> None:
+        """Stop App Nap from throttling the dwell, scan and gaze timers."""
+        activity = getattr(self, "mac_activity", None)
+        if activity is not None:
+            activity.set_active(self._any_helper_active())
 
     def _update_safety_status(self) -> None:
         self.safety_status.setText(

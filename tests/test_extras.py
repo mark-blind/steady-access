@@ -144,6 +144,28 @@ def test_dwell_ignores_its_own_synthetic_click():
     assert fake.dwell._anchor is None  # a real click still cancels the hover
 
 
+def test_font_stack_prefers_the_os_font_and_dyslexia_font():
+    from PyQt6.QtWidgets import QApplication
+
+    from steady.ui.widgets import font_family_stack
+
+    QApplication.instance() or QApplication([])
+    stack = font_family_stack()
+    assert stack and stack.startswith("'")
+    assert stack.count("'") % 2 == 0
+    assert "OpenDyslexic" in font_family_stack(dyslexic=True)
+    assert font_family_stack(dyslexic=True).startswith("'OpenDyslexic'")
+
+
+def test_macos_activity_is_a_safe_no_op_elsewhere():
+    from steady.platforms.macos_runtime import MacOSActivity
+
+    activity = MacOSActivity("test")
+    activity.set_active(True)
+    activity.set_active(False)
+    assert activity.active is False
+
+
 def test_diagnostics_report():
     from steady.core.diagnostics import Check, all_ok, format_report
 

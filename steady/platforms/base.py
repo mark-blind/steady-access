@@ -26,6 +26,8 @@ class PlatformAdapter:
     scans_front_controls = False
     # True where the adapter can photograph one window for OCR.
     can_capture_window = False
+    # True where window_rect() already reports screen points, not device pixels.
+    window_rect_is_logical = False
 
     def availability(self) -> Tuple[bool, str]:
         return False, "No adapter is available."
@@ -49,6 +51,14 @@ class PlatformAdapter:
     def window_rect(self, window: WindowRef) -> Optional[Tuple[int, int, int, int]]:
         """(x, y, width, height) on the desktop, for photographing just that window."""
         return None
+
+    def capture_window(self, window: WindowRef) -> Optional[bytes]:
+        """PNG bytes for one window, when the platform has a native capture path."""
+        return None
+
+    def extra_checks(self):
+        """Platform permission checks as (name, ok, detail); empty by default."""
+        return []
 
     def remember_foreground(self) -> None:
         """Note the app the user was in, so scanning can aim at it later."""

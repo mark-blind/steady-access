@@ -11,8 +11,16 @@
   diacritics, a BCS system-voice preference, Whisper language selection and BCS-first
   Tesseract OCR. A separate switch translates the sidebar menu and page headings; the rest
   of the page text stays in English unless that switch is on.
-- macOS releases now include a `Steady-macos.dmg` with its own `.sha256` checksum, alongside
-  the bare binary.
+- macOS releases now include an **arm64-only** `Steady-macos.dmg` (Apple Silicon) with its own
+  `.sha256` checksum, alongside the bare binary.
+- macOS parity and polish: the AX adapter now tracks the app you were last in, lists windows
+  without Steady itself, reads and presses another app's controls with the same role names as
+  Windows, switches windows reliably, and reads one window through `screencapture` with the
+  same local OCR flow. The self-test reports Accessibility, Input Monitoring and Screen
+  Recording separately, and Screen Recording is optional.
+- macOS native details: a real menu bar (About, Preferences, Helpers, Go, Help), the system UI
+  font instead of an Arial fallback, App Nap suppressed only while a helper is active, and
+  `NSMicrophoneUsageDescription`, category and minimum-version keys in the app bundle.
 - Safety: the sidebar now shows the last helper action and offers one Undo (app launches and
   window switches return to the previous window).
 - Safety: destructive `lock` still needs a double confirmation; the action journal records

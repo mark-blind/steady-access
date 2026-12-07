@@ -9,6 +9,7 @@ import tempfile
 from typing import List
 
 from PyQt6.QtCore import QPoint, Qt, QTimer
+from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from steady.platforms.base import WindowRef
@@ -152,6 +153,20 @@ class ReadingMixin:
                 pass
         QApplication.processEvents()
 
+        # macOS captures a window by its CoreGraphics id; this keeps the
+        # photograph free of overlapping windows and desktop furniture.
+        if self.adapter is not None:
+            capture = getattr(self.adapter, "capture_window", None)
+            if callable(capture):
+                try:
+                    data = capture(window)
+                except Exception:
+                    data = None
+                if data:
+                    pixmap = QPixmap()
+                    if pixmap.loadFromData(data, "PNG") and not pixmap.isNull():
+                        return pixmap
+
         screen = QApplication.primaryScreen()
         window_id = int(getattr(window, "window_id", 0) or 0)
         if window_id and screen is not None:
@@ -169,7 +184,12 @@ class ReadingMixin:
             x, y, width, height = rect
             target = QApplication.screenAt(QPoint(int(x), int(y))) or QApplication.primaryScreen()
             if target is not None:
-                scale = float(target.devicePixelRatio() or 1.0)
+                # Windows reports physical pixels, macOS reports screen points.
+                scale = (
+                    1.0
+                    if getattr(self.adapter, "window_rect_is_logical", False)
+                    else float(target.devicePixelRatio() or 1.0)
+                )
                 return target.grabWindow(
                     0,
                     int(x / scale),
@@ -194,7 +214,8 @@ class ReadingMixin:
                 return
             if not getattr(self.adapter, "can_capture_window", False):
                 message = (
-                    "Reading one window is only wired up on Windows so far, so the old text was cleared."
+                    "Reading one window is not available with this platform adapter, "
+                    "so the old text was cleared."
                 )
                 self._clear_reading(message)
                 self._speak(message)

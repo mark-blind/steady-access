@@ -31,7 +31,10 @@ def app_pixmap(size: int = 256) -> QPixmap:
     )
 
     painter.setPen(QColor("#eaf6ff"))
-    font = QFont("Segoe UI", int(size * 0.34))
+    # The default font is the OS UI font, so the dock/taskbar icon matches
+    # the rest of the desktop on every platform.
+    font = QFont()
+    font.setPixelSize(max(8, int(size * 0.38)))
     font.setBold(True)
     painter.setFont(font)
     painter.drawText(QRectF(0, 0, size, size), Qt.AlignmentFlag.AlignCenter, "S")

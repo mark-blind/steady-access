@@ -16,7 +16,8 @@ run, and the last action is shown with a single Undo where a safe inverse exists
 
 - **Windows:** [Steady.exe](https://github.com/Max55-lab/steady-access/releases/latest) — one file, nothing to install.
 - **macOS:** `Steady-macos.dmg` — open it, drag **Steady** to Applications, then right-click →
-  Open the first time. A bare `Steady-macos` binary is published too.
+  Open the first time. A bare `Steady-macos` binary is published too. Apple Silicon (arm64) only;
+  there is no x86_64 build.
 - **Linux:** `Steady-linux`, `chmod +x`, then run.
 
 The builds are unsigned, so SmartScreen/Gatekeeper will warn once. Compare the published
@@ -118,6 +119,8 @@ second dwell helper on the same pointer.
 - **Windows:** nothing extra for clicks, keys or the F6–F10 helper keys.
 - **macOS:** allow *Accessibility* **and** *Input Monitoring* for Python in System Settings →
   Privacy & Security. Without them the app opens but clicks and global keys stay off.
+  *Screen Recording* is optional and only needed to read one window with OCR. The self-test
+  names each permission separately.
 - **Linux:** X11 works. Under Wayland, global pointer capture is restricted; the app reports
   this instead of failing silently.
 

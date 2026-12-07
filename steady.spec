@@ -11,6 +11,8 @@ The result is a single ``dist/Steady`` (``.exe`` on Windows).
 import os
 import sys
 
+from steady import __version__
+
 _hidden = [
     "pynput",
     "pynput.keyboard",
@@ -56,7 +58,8 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
-    target_arch=None,
+    # Apple Silicon only: the macOS dmg ships a native arm64 app, no x86_64 build.
+    target_arch="arm64" if sys.platform == "darwin" else None,
     codesign_identity=None,
     entitlements_file=None,
 )
@@ -72,8 +75,17 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleName": "Steady",
             "CFBundleDisplayName": "Steady",
-            "CFBundleShortVersionString": "1.1.0",
-            "CFBundleVersion": "1.1.0",
+            "CFBundleShortVersionString": __version__,
+            "CFBundleVersion": __version__,
+            "CFBundleIdentifier": "app.steady.accessibility",
+            "LSApplicationCategoryType": "public.app-category.utilities",
+            "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
+            "NSRequiresAquaSystemAppearance": False,
+            "NSMicrophoneUsageDescription": (
+                "Steady records your voice only while you hold a voice command, "
+                "and transcribes it on this Mac."
+            ),
+            "NSHumanReadableCopyright": "GPL-3.0-or-later",
         },
     )

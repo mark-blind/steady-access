@@ -74,6 +74,7 @@ jobs:
       - name: Build macOS disk image
         if: runner.os == 'macOS'
         run: |
+          rm -rf dist/dmg
           mkdir -p dist/dmg
           cp -R dist/Steady.app dist/dmg/
           ln -s /Applications dist/dmg/Applications
@@ -112,8 +113,8 @@ jobs:
 
       - name: Make Unix binaries executable and add checksums
         run: |
-          chmod +x release-assets/Steady-macos release-assets/Steady-linux 2>/dev/null || true
           cd release-assets
+          chmod +x Steady-macos Steady-linux 2>/dev/null || true
           for f in *; do
             case "$f" in *.sha256) continue;; esac
             sha256sum "$f" > "$f.sha256"

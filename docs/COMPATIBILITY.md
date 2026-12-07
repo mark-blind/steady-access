@@ -25,7 +25,7 @@ Capabilities are reported by the built-in self-test (`python app.py --self-test`
 | OS | Package | Needed for |
 | --- | --- | --- |
 | Windows | `pywinauto`, `pywin32` | UI Automation, window list and control activation |
-| macOS | `pyobjc-framework-Quartz`, `pyobjc-framework-Cocoa` | AX tree, window switching, screen capture |
+| macOS | `pyobjc-framework-Quartz`, `pyobjc-framework-Cocoa` | AX tree, window switching, permission checks, foreground tracking. Window OCR uses the built-in `screencapture` tool and needs Screen Recording permission. |
 | Linux | `pyatspi` (system package) + accessibility bus | AT-SPI tree and activation |
 
 Without them the app still runs; reading and scanning another app report a setup message.

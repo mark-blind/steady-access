@@ -21,6 +21,7 @@ class Check:
     name: str
     ok: bool
     detail: str
+    optional: bool = False
 
 
 def _adapter_checks(adapter) -> List[Check]:
@@ -30,10 +31,20 @@ def _adapter_checks(adapter) -> List[Check]:
         ok, message = adapter.availability()
     except Exception as exc:
         ok, message = False, str(exc)
-    return [
+    checks = [
         Check("Platform adapter", True, adapter.platform_name),
         Check("Other apps' controls", ok, message),
     ]
+    extra = getattr(adapter, "extra_checks", None)
+    if callable(extra):
+        try:
+            for item in extra():
+                name, passed, detail = item[:3]
+                optional = bool(item[3]) if len(item) > 3 else False
+                checks.append(Check(str(name), bool(passed), str(detail), optional))
+        except Exception:
+            pass
+    return checks
 
 
 def _speech_check(speech) -> Check:
@@ -108,12 +119,20 @@ def run_checks(adapter=None, speech=None) -> List[Check]:
 
 
 def all_ok(checks: List[Check]) -> bool:
-    return all(check.ok for check in checks)
+    return all(check.ok for check in checks if not check.optional)
 
 
 def format_report(checks: List[Check]) -> str:
     lines = ["Steady self-test", ""]
-    lines.extend(f"[{'OK' if check.ok else '--'}] {check.name}: {check.detail}" for check in checks)
-    passed = sum(1 for check in checks if check.ok)
-    lines.extend(["", f"{passed} of {len(checks)} checks passed."])
+    for check in checks:
+        suffix = " (optional)" if check.optional else ""
+        lines.append(f"[{'OK' if check.ok else '--'}] {check.name}: {check.detail}{suffix}")
+    required = [check for check in checks if not check.optional]
+    optional = [check for check in checks if check.optional]
+    passed = sum(1 for check in required if check.ok)
+    label = "checks" if not optional else "required checks"
+    lines.extend(["", f"{passed} of {len(required)} {label} passed."])
+    if optional:
+        found = sum(1 for check in optional if check.ok)
+        lines.append(f"{found} of {len(optional)} optional checks ready.")
     return "\n".join(lines)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from typing import Dict, List, Optional
 
 from PyQt6.QtCore import QTimer, pyqtSignal
@@ -31,6 +32,7 @@ from steady.core.speech import SpeechOutput
 from steady.core.tools_registry import ToolStatus
 from steady.platforms.base import AccessibleControl, WindowRef
 from steady.platforms.factory import create_adapter
+from steady.platforms.macos_runtime import MacOSActivity
 from steady.ui.a11y import apply_names
 from steady.ui.branding import app_icon
 from steady.ui.dwell_hud import DwellHUD
@@ -90,6 +92,7 @@ class MainWindow(
             self.store.data["global_shortcuts"] = False
         self.guard = SafetyGuard()
         self.adapter = create_adapter()
+        self.mac_activity = MacOSActivity()
         self.speech = SpeechOutput(int(self.store.data.get("speech_rate", 170)))
         self.dwell = DwellEngine(
             seconds=float(self.store.data.get("dwell_seconds", 1.2)),
@@ -133,6 +136,10 @@ class MainWindow(
         self._load_settings()
         self._refresh_last_action()
         self._install_shortcuts()
+        if sys.platform == "darwin":
+            from steady.ui.macos_menu import install_macos_menu
+
+            install_macos_menu(self)
         self._refresh_status()
         self._refresh_tools()
         self.refresh_apps()
@@ -274,6 +281,7 @@ class MainWindow(
             self.log_view.append(f"[{topic}] {payload if payload is not None else ''}")
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        self.mac_activity.set_active(False)
         self.dwell_timer.stop()
         if self._dwell_dragging:
             self._dwell_dragging = False

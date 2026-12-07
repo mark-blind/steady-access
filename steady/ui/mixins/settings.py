@@ -7,7 +7,7 @@ from PyQt6.QtWidgets import QMessageBox
 
 from steady.core.bcs import BCS_LABEL, is_bcs
 from steady.core.voice import supported_commands_text, voice_availability
-from steady.ui.widgets import APP_STYLE
+from steady.ui.widgets import APP_STYLE, font_family_stack
 
 
 class SettingsMixin:
@@ -183,8 +183,8 @@ class SettingsMixin:
         )
 
         size = 13 if large else 11
-        family = "OpenDyslexic" if dyslexic else "Segoe UI"
-        style = APP_STYLE + f"\nQWidget {{ font-size: {size}pt; font-family: '{family}', 'Segoe UI', Arial; }}\n"
+        family = font_family_stack(dyslexic)
+        style = APP_STYLE + f"\nQWidget {{ font-size: {size}pt; font-family: {family}; }}\n"
         if large:
             style += (
                 "\nQPushButton#Tile { min-height: 108px; }"

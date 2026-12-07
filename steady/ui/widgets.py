@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QFrame,
@@ -68,6 +70,39 @@ QScrollBar::handle:vertical:hover { background: #35607f; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QToolTip { background: #101c26; color: #eaf2f9; border: 1px solid #2b465c; padding: 6px; }
 """
+
+
+def font_family_stack(dyslexic: bool = False) -> str:
+    """A stylesheet font stack that starts with the OS's own UI font.
+
+    macOS looks wrong with Segoe UI (it silently falls back to Arial), so the
+    system font is asked for first and the familiar fallbacks follow.  Qt's
+    system font is used instead of a hard-coded name because it also follows
+    the user's preferred reading size and language.
+    """
+    from PyQt6.QtGui import QFontDatabase
+
+    families: list[str] = []
+    if dyslexic:
+        families.append("OpenDyslexic")
+    try:
+        system = QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont).family()
+    except Exception:
+        system = ""
+    if system:
+        families.append(system)
+    if sys.platform == "darwin":
+        families += ["SF Pro Text", "Helvetica Neue", "Arial"]
+    elif sys.platform.startswith("win"):
+        families += ["Segoe UI", "Arial"]
+    else:
+        families += ["Noto Sans", "DejaVu Sans", "Arial"]
+
+    unique: list[str] = []
+    for family in families:
+        if family and family not in unique:
+            unique.append(family)
+    return ", ".join("'" + family.replace("'", "''") + "'" for family in unique)
 
 
 def page(title: str, subtitle: str):
