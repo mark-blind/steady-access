@@ -2,7 +2,7 @@
 
 ## Unreleased — consolidation
 
-- One application in the repository: **Steady** (formerly NEXUS HYBRID) moved to the root;
+- One application in the repository: **Steady** moved to the root after the product rename;
   the older 21k-line dashboard was retired (kept in git history).
 - The app, package, spec, settings folder and builds are consistently named Steady.
 - Pages reduced from 8 to 7 by folding web browsing into *Apps & windows*; **External tools**
