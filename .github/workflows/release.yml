@@ -17,9 +17,6 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: NEXUS_HYBRID
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +54,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r ${{ matrix.req }}
+          python -m pip install -r requirements-dev.txt
           python -m pip install pyinstaller
 
       - name: Compile every module
@@ -66,7 +64,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Build with PyInstaller
-        run: python -m PyInstaller --clean --noconfirm NEXUS_HYBRID.spec
+        run: python -m PyInstaller --clean --noconfirm nexus_hybrid.spec
 
       - name: Self-test the built binary
         run: ./dist/${{ matrix.binary }} --self-test
@@ -77,7 +75,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: NEXUS_HYBRID/dist/${{ matrix.binary }}
+          path: dist/${{ matrix.binary }}
           if-no-files-found: error
 
   release:
